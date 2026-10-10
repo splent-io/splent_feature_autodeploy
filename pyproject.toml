@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_autodeploy"
-version = "0.1.0"
+version = "0.1.1"
 readme = "README.md"
 requires-python = ">=3.13"
 
@@ -48,6 +48,13 @@ services   = ["AutodeployService"]
 signals    = []
 translations = ["es"]
 docker     = ["docker-compose.prod.yml"]
+
+[tool.splent.contract.provides.commands_help]
+check = { usage = "", help = "Ask the agent to look for a new release now." }
+history = { usage = "[OPTIONS]", help = "The latest deploys, newest first." }
+pause = { usage = "", help = "Stop automatic deploys until resumed. A deploy in progress finishes." }
+resume = { usage = "", help = "Turn automatic deploys back on, and check right away." }
+status = { usage = "[OPTIONS]", help = "What the deployment agent is doing and what the product runs." }
 
 [tool.splent.contract.requires]
 features = ["admin", "auth"]
