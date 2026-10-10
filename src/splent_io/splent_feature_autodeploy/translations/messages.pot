@@ -329,8 +329,8 @@ msgstr ""
 
 #: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:137
 msgid ""
-"Check now looks for a new release right away. It still deploys only "
-"inside the update window, and never a release that failed before."
+"Check now looks for a new release right away and deploys it, even outside "
+"the update window. A release that failed before is never deployed again."
 msgstr ""
 
 #: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:141

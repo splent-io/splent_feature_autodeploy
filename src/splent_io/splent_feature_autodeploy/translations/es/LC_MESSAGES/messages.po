@@ -374,12 +374,12 @@ msgstr "Pausar"
 
 #: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:137
 msgid ""
-"Check now looks for a new release right away. It still deploys only "
-"inside the update window, and never a release that failed before."
+"Check now looks for a new release right away and deploys it, even outside "
+"the update window. A release that failed before is never deployed again."
 msgstr ""
-"Comprobar ahora busca una versión nueva al momento. Aun así, solo "
-"despliega dentro de la ventana de actualización y nunca una versión que "
-"ya falló."
+"Comprobar ahora busca una versión nueva al momento y la despliega, aunque "
+"esté fuera de la ventana de actualización. Una versión que ya falló no se "
+"vuelve a desplegar."
 
 #: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:141
 msgid "History"

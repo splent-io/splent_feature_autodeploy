@@ -20,7 +20,8 @@ the agent goes through these steps.
 1. Pull the channel image. If its id is the one the web container runs,
    there is nothing to do.
 2. Skip an image that failed before, until the channel points elsewhere.
-   Honour the pause flag and the update window (`AUTODEPLOY_WINDOW`).
+   Honour the pause flag and the update window (`AUTODEPLOY_WINDOW`). A
+   check somebody asks for (Check now) deploys outside the window too.
 3. Back up the database. `mariadb-dump --single-transaction --routines
    --triggers` runs as root inside the database container, with the
    credentials that container already holds, and the gzipped dump is kept
