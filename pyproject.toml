@@ -1,0 +1,112 @@
+[build-system]
+requires = ["setuptools>=80.3.1", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splent_feature_autodeploy"
+version = "0.1.0"
+readme = "README.md"
+requires-python = ">=3.13"
+
+# The web side talks to the agent with the standard library. The agent's own
+# dependency (docker-py) is installed in its image by docker/Dockerfile and
+# is not needed here.
+dependencies = [
+
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["*.tests", "*.tests.*"]
+
+[tool.splent]
+cli_version = "1.28.2"
+
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Do not edit manually — re-run `splent feature:contract --write` to refresh.
+# Preserved across refreshes: description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
+[tool.splent.contract]
+description = "Release-gated continuous delivery: follows a registry image channel and redeploys the product safely, with backup, health check and rollback"
+archetype = "light"
+category = "operations"
+tags = ["deploy", "docker", "release", "backup", "admin"]
+
+[tool.splent.contract.provides]
+routes     = ["/admin/deployments", "/admin/deployments/check", "/admin/deployments/pause", "/admin/deployments/resume"]
+blueprints = ["autodeploy_bp"]
+models     = []
+commands   = ["check", "history", "pause", "resume", "status"]
+hooks      = ["layout.authenticated_sidebar"]
+services   = ["AutodeployService"]
+signals    = []
+translations = ["es"]
+docker     = ["docker-compose.prod.yml"]
+
+[tool.splent.contract.requires]
+features = ["admin", "auth"]
+features_manual = ["auth"]
+env_vars = ["AUTODEPLOY_IMAGE", "AUTODEPLOY_INTERVAL", "AUTODEPLOY_SECRET", "AUTODEPLOY_URL", "AUTODEPLOY_WINDOW"]
+signals  = []
+
+[tool.splent.contract.extensible]
+services  = ["AutodeployService"]
+templates = ["autodeploy/index.html", "hooks/sidebar_deployments.html"]
+models    = []
+hooks     = ["layout.authenticated_sidebar"]
+routes    = true
+
+[tool.splent.contract.docker]
+services   = ["splent_feature_autodeploy"]
+ports      = []
+volumes    = ["autodeploy_data"]
+networks   = ["splent_network"]
+build      = true
+healthcheck = true
+
+[tool.splent.contract.docker.depends_on]
+services = []
+
+# ── Configuration ─────────────────────────────────────────────────────────────
+# What this feature reads from the environment, and what it falls back to.
+# product:build writes these into .env.deploy.example, resolving
+# __PRODUCT___web to <product>_web_deploy and __PRODUCT__ to the product name,
+# and product:deploy hands .env.deploy to Compose, so the agent's compose file
+# interpolates them.
+[tool.splent.config]
+# The registry image to follow. Empty means SPLENT_IMAGE, the image the web
+# service runs, which is the usual choice: the server follows the channel it
+# was deployed from, git.splent.io/splent-io/<product>:stable for example,
+# and that tag only moves when someone runs splent product:release.
+AUTODEPLOY_IMAGE = ""
+# Seconds between two looks at the registry. A pull of an image already
+# present costs one manifest request.
+AUTODEPLOY_INTERVAL = 300
+# Daily UTC span in which a deploy may start, like 02:00-05:00. It may wrap
+# past midnight (22:00-04:00). Empty means any time.
+AUTODEPLOY_WINDOW = ""
+# Seconds the new web container gets to report healthy. Its entrypoint runs
+# every feature's migrations before gunicorn starts, so this is generous.
+AUTODEPLOY_HEALTH_TIMEOUT = 600
+# Database backups kept in the agent's volume, one per deploy, newest first.
+AUTODEPLOY_KEEP_BACKUPS = 5
+# The containers the agent works on, as the production compose names them.
+AUTODEPLOY_WEB_CONTAINER = "__PRODUCT___web"
+AUTODEPLOY_DB_CONTAINER = "__PRODUCT___db_deploy"
+# The agent's own container, and where the web side finds its API on the
+# product network. No port is published on the host.
+AUTODEPLOY_AGENT_CONTAINER = "__PRODUCT___autodeploy"
+AUTODEPLOY_URL = "http://__PRODUCT___autodeploy:8080"
+# Credentials for a private registry. Empty for a public channel. A token
+# with read access to packages is enough.
+AUTODEPLOY_REGISTRY_USER = ""
+AUTODEPLOY_REGISTRY_TOKEN = ""
+# Shared by the web container and the agent; every API call carries it.
+# product:deploy offers a random value for it.
+AUTODEPLOY_SECRET = "<SET>"

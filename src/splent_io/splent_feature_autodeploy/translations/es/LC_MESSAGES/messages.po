@@ -1,0 +1,489 @@
+# Spanish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-10 13:16+0200\n"
+"PO-Revision-Date: 2026-10-10 13:11+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:16
+msgid "Up to date"
+msgstr "Al día"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:17
+msgid "Waiting for the update window"
+msgstr "Esperando a la ventana de actualización"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:18
+msgid "Deploying"
+msgstr "Desplegando"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:19
+msgid "Rolling back"
+msgstr "Revirtiendo"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:20
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:84
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:117
+msgid "Paused"
+msgstr "En pausa"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:21
+msgid "Holding a failed release"
+msgstr "En espera tras un fallo"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:22
+msgid "Needs attention"
+msgstr "Requiere atención"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:23
+msgid "Not configured"
+msgstr "Sin configurar"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:27
+msgid "The site runs the latest release of its channel."
+msgstr "El sitio ejecuta la última versión de su canal."
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:29
+msgid "A new release is ready. It will be deployed inside the update window."
+msgstr ""
+"Hay una versión nueva lista. Se desplegará dentro de la ventana de "
+"actualización."
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:32
+msgid ""
+"A new release is being deployed. The site may be unavailable for a few "
+"minutes while the new version starts."
+msgstr ""
+"Se está desplegando una versión nueva. El sitio puede no estar disponible"
+" unos minutos mientras arranca."
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:36
+msgid ""
+"The new release did not start, so the previous version and its database "
+"are being put back."
+msgstr ""
+"La versión nueva no arrancó, así que se están restaurando la versión "
+"anterior y su base de datos."
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:40
+msgid "Automatic updates are paused. New releases wait until you resume them."
+msgstr ""
+"Las actualizaciones automáticas están en pausa. Las versiones nuevas "
+"esperan hasta que las reanudes."
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:43
+msgid ""
+"The latest release failed and was rolled back. The site keeps running the"
+" previous version, and the next release will be deployed as usual."
+msgstr ""
+"La última versión falló y se revirtió. El sitio sigue con la versión "
+"anterior y la próxima versión se desplegará con normalidad."
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:47
+msgid ""
+"The agent ran into a problem and is not deploying. The details below say "
+"what it needs."
+msgstr ""
+"El agente ha encontrado un problema y no está desplegando. Los detalles "
+"de abajo indican qué necesita."
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:51
+msgid ""
+"The agent is missing some settings, so it does nothing yet. The details "
+"below list them."
+msgstr ""
+"Al agente le faltan algunos ajustes, así que todavía no hace nada. Abajo "
+"se indican cuáles."
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:68
+msgid "Deployed"
+msgstr "Desplegado"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:69
+msgid "Rolled back"
+msgstr "Revertido"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:70
+msgid "Rollback failed"
+msgstr "Reversión fallida"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:71
+msgid "Not started"
+msgstr "No arrancó"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:115
+#, python-format
+msgid "%(minutes)d min %(seconds)d s"
+msgstr "%(minutes)d min %(seconds)d s"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:116
+#, python-format
+msgid "%(seconds)d s"
+msgstr "%(seconds)d s"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:137
+#, python-format
+msgid "added at %(version)s"
+msgstr "añadida en %(version)s"
+
+#: src/splent_io/splent_feature_autodeploy/presenters.py:139
+msgid "removed"
+msgstr "eliminada"
+
+#: src/splent_io/splent_feature_autodeploy/routes.py:51
+msgid "Automatic deployment is not set up in this environment."
+msgstr "El despliegue automático no está configurado en este entorno."
+
+#: src/splent_io/splent_feature_autodeploy/routes.py:54
+msgid ""
+"The deployment agent refused the request. AUTODEPLOY_SECRET differs "
+"between the web container and the agent."
+msgstr ""
+"El agente de despliegue rechazó la petición. AUTODEPLOY_SECRET no "
+"coincide entre el contenedor web y el agente."
+
+#: src/splent_io/splent_feature_autodeploy/routes.py:58
+msgid "The deployment agent cannot be reached right now. Try again later."
+msgstr ""
+"No se puede contactar con el agente de despliegue en este momento. "
+"Inténtalo más tarde."
+
+#: src/splent_io/splent_feature_autodeploy/routes.py:59
+msgid "The deployment agent gave an answer this page cannot read."
+msgstr "El agente de despliegue dio una respuesta que esta página no puede leer."
+
+#: src/splent_io/splent_feature_autodeploy/routes.py:90
+msgid "The request could not be verified. Try again."
+msgstr "No se pudo verificar la petición. Inténtalo de nuevo."
+
+#: src/splent_io/splent_feature_autodeploy/routes.py:107
+msgid ""
+"The agent is looking for a new release now. Reload the page in a moment "
+"to see what it found."
+msgstr ""
+"El agente está buscando una versión nueva. Recarga la página en un "
+"momento para ver qué ha encontrado."
+
+#: src/splent_io/splent_feature_autodeploy/routes.py:118
+msgid "Automatic updates are paused. A deploy already running finishes first."
+msgstr ""
+"Las actualizaciones automáticas quedan en pausa. Un despliegue que ya "
+"esté en marcha termina antes."
+
+#: src/splent_io/splent_feature_autodeploy/routes.py:125
+msgid "Automatic updates are back on."
+msgstr "Las actualizaciones automáticas vuelven a estar activas."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:3
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:13
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:21
+#: src/splent_io/splent_feature_autodeploy/templates/hooks/sidebar_deployments.html:3
+msgid "Deployments"
+msgstr "Despliegues"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:3
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:12
+msgid "Admin"
+msgstr "Administración"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:23
+msgid ""
+"This site follows a release channel. When a new release is published, the"
+" deployment agent backs up the database, replaces the web container and "
+"checks that the new version starts. If it does not, the agent puts the "
+"previous version and its database back."
+msgstr ""
+"Este sitio sigue un canal de versiones. Cuando se publica una versión "
+"nueva, el agente de despliegue hace una copia de seguridad de la base de "
+"datos, sustituye el contenedor web y comprueba que la versión nueva "
+"arranca. Si no arranca, el agente restaura la versión anterior y su base "
+"de datos."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:31
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:42
+msgid "Automatic deployment is not set up in this environment"
+msgstr "El despliegue automático no está configurado en este entorno"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:43
+msgid ""
+"The deployment agent only runs in production, next to the web container. "
+"There, splent product:deploy generates the shared secret and starts the "
+"agent."
+msgstr ""
+"El agente de despliegue solo funciona en producción, junto al contenedor "
+"web. Allí, splent product:deploy genera el secreto compartido y arranca "
+"el agente."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:44
+#, python-format
+msgid ""
+"To turn it on, set SPLENT_IMAGE in the product .env.deploy to the release"
+" channel the server should follow, for example %(example)s, and deploy "
+"again."
+msgstr ""
+"Para activarlo, define SPLENT_IMAGE en el .env.deploy del producto con el"
+" canal de versiones que debe seguir el servidor, por ejemplo %(example)s,"
+" y vuelve a desplegar."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:46
+msgid "The deployment agent cannot be reached right now"
+msgstr "No se puede contactar con el agente de despliegue en este momento"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:47
+msgid ""
+"The site keeps running as usual. Only automatic updates are affected "
+"until the agent answers again."
+msgstr ""
+"El sitio sigue funcionando con normalidad. Solo se ven afectadas las "
+"actualizaciones automáticas, hasta que el agente vuelva a responder."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:48
+#, python-format
+msgid ""
+"Check that the agent container is running next to the web container. This"
+" page looks for it at %(url)s."
+msgstr ""
+"Comprueba que el contenedor del agente está en marcha junto al contenedor"
+" web. Esta página lo busca en %(url)s."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:50
+msgid "The deployment agent did not accept this page"
+msgstr "El agente de despliegue no ha aceptado esta página"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:51
+msgid ""
+"AUTODEPLOY_SECRET must be the same for the web container and the agent. "
+"Run splent product:deploy again so both read it from the same "
+".env.deploy."
+msgstr ""
+"AUTODEPLOY_SECRET debe ser el mismo en el contenedor web y en el agente. "
+"Ejecuta de nuevo splent product:deploy para que ambos lo lean del mismo "
+".env.deploy."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:53
+msgid "The deployment agent gave an answer this page cannot read"
+msgstr "El agente de despliegue dio una respuesta que esta página no puede leer"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:54
+msgid ""
+"The agent and this feature may be of different versions. Deploying the "
+"product again brings them together."
+msgstr ""
+"Puede que el agente y esta feature sean de versiones distintas. Al "
+"desplegar de nuevo el producto se igualan."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:60
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:96
+msgid "Release channel"
+msgstr "Canal de versiones"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:64
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:113
+msgid "Update window"
+msgstr "Ventana de actualización"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:65
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:114
+#, python-format
+msgid "%(window)s UTC"
+msgstr "%(window)s UTC"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:75
+msgid ""
+"The last deploy did not start and was rolled back. The history below "
+"shows why."
+msgstr ""
+"El último despliegue no arrancó y se revirtió. El historial de abajo "
+"explica por qué."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:97
+msgid "Not set"
+msgstr "Sin definir"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:99
+msgid "Running image"
+msgstr "Imagen en ejecución"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:100
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:103
+msgid "Unknown"
+msgstr "Sin datos"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:102
+msgid "Product version"
+msgstr "Versión del producto"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:106
+msgid "Newest release"
+msgstr "Versión más reciente"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:110
+msgid "Last check"
+msgstr "Última comprobación"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:111
+msgid "Not yet"
+msgstr "Todavía no"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:111
+#, python-format
+msgid "checks every minute"
+msgid_plural "checks every %(num)d minutes"
+msgstr[0] "comprueba cada minuto"
+msgstr[1] "comprueba cada %(num)d minutos"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:114
+msgid "Any time"
+msgstr "A cualquier hora"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:116
+msgid "Automatic updates"
+msgstr "Actualizaciones automáticas"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:117
+msgid "On"
+msgstr "Activas"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:123
+msgid "Check now"
+msgstr "Comprobar ahora"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:128
+msgid "Resume"
+msgstr "Reanudar"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:133
+msgid "Pause"
+msgstr "Pausar"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:137
+msgid ""
+"Check now looks for a new release right away. It still deploys only "
+"inside the update window, and never a release that failed before."
+msgstr ""
+"Comprobar ahora busca una versión nueva al momento. Aun así, solo "
+"despliega dentro de la ventana de actualización y nunca una versión que "
+"ya falló."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:141
+msgid "History"
+msgstr "Historial"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:147
+msgid "When"
+msgstr "Cuándo"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:148
+msgid "Change"
+msgstr "Cambio"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:149
+msgid "Features updated"
+msgstr "Features actualizadas"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:150
+msgid "Result"
+msgstr "Resultado"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:151
+msgid "Duration"
+msgstr "Duración"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:160
+#, python-format
+msgid "Product %(version)s"
+msgstr "Producto %(version)s"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:161
+#, python-format
+msgid "Framework %(version)s"
+msgstr "Framework %(version)s"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:169
+msgid "None"
+msgstr "Ninguna"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:178
+msgid "Last log lines of the new version"
+msgstr "Últimas líneas del registro de la versión nueva"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:190
+msgid ""
+"No deploys yet. The first one happens when the channel points to a "
+"release this server does not run."
+msgstr ""
+"Todavía no hay despliegues. El primero llegará cuando el canal apunte a "
+"una versión que este servidor no ejecute."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:194
+msgid "Restoring a backup by hand"
+msgstr "Restaurar una copia de seguridad a mano"
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:196
+msgid ""
+"The agent backs up the database before every deploy and keeps the newest "
+"ones in its data volume. Each file is named after the time it was taken "
+"and the image the database belonged to."
+msgstr ""
+"El agente hace una copia de seguridad de la base de datos antes de cada "
+"despliegue y guarda las más recientes en su volumen de datos. Cada "
+"archivo lleva en el nombre la hora en que se hizo y la imagen a la que "
+"pertenecía la base de datos."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:202
+msgid ""
+"A failed deploy is rolled back with its backup automatically. There is no"
+" button to roll back a deploy that worked, because restoring a backup "
+"later throws away everything written since. If you need to, do it on the "
+"server, after pausing automatic updates."
+msgstr ""
+"Un despliegue fallido se revierte con su copia de forma automática. No "
+"hay ningún botón para revertir un despliegue que funcionó, porque "
+"restaurar una copia más tarde descarta todo lo escrito desde entonces. Si"
+" lo necesitas, hazlo en el servidor, después de pausar las "
+"actualizaciones automáticas."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:204
+msgid "Copy the backup out of the agent container."
+msgstr "Saca la copia de seguridad del contenedor del agente."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:206
+msgid "Stop the web container, so nothing writes while the database is replaced."
+msgstr ""
+"Detén el contenedor web para que nada escriba mientras se sustituye la "
+"base de datos."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:208
+msgid "Drop and recreate the database, then import the backup."
+msgstr "Borra y vuelve a crear la base de datos y después importa la copia."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:211
+msgid ""
+"Start a web container on the image named in the backup file, so code and "
+"database match, then resume automatic updates."
+msgstr ""
+"Arranca un contenedor web con la imagen que indica el nombre del archivo,"
+" para que código y base de datos coincidan, y después reanuda las "
+"actualizaciones automáticas."
+
+#: src/splent_io/splent_feature_autodeploy/templates/autodeploy/index.html:216
+#, python-format
+msgid "Deployment agent %(version)s"
+msgstr "Agente de despliegue %(version)s"
+

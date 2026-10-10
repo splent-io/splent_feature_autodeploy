@@ -1,0 +1,10 @@
+# Jinja templates (feature views + hook fragments)
+recursive-include src/splent_io/splent_feature_autodeploy/templates *.html
+
+# Translations. The .mo is what gettext reads at runtime; the .po travels
+# with it so the next translator has something to edit.
+recursive-include src/splent_io/splent_feature_autodeploy/translations *.mo *.po *.pot
+
+# docker/ (the agent's Dockerfile, compose file and code) is not packaged:
+# product:build reads it from the feature's checkout at the pinned release
+# in .splent_cache, like every feature that ships a container.
