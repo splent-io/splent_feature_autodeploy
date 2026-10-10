@@ -96,16 +96,18 @@ AUTODEPLOY_WINDOW = ""
 AUTODEPLOY_HEALTH_TIMEOUT = 600
 # Database backups kept in the agent's volume, one per deploy, newest first.
 AUTODEPLOY_KEEP_BACKUPS = 5
-# The containers the agent works on, as the production compose names them.
+# The web container the agent replaces, as the production compose names it.
 AUTODEPLOY_WEB_CONTAINER = "__PRODUCT___web"
+# The database container the agent backs up before a deploy and restores
+# when it rolls one back.
 AUTODEPLOY_DB_CONTAINER = "__PRODUCT___db_deploy"
-# The agent's own container, and where the web side finds its API on the
-# product network. No port is published on the host.
+# The agent's own container. No port is published on the host.
 AUTODEPLOY_AGENT_CONTAINER = "__PRODUCT___autodeploy"
+# Where the web side finds the agent's API, on the product network.
 AUTODEPLOY_URL = "http://__PRODUCT___autodeploy:8080"
-# Credentials for a private registry. Empty for a public channel. A token
-# with read access to packages is enough.
+# The registry account, for a private channel. Empty for a public one.
 AUTODEPLOY_REGISTRY_USER = ""
+# Its token, for a private channel. Read access to packages is enough.
 AUTODEPLOY_REGISTRY_TOKEN = ""
 # Shared by the web container and the agent; every API call carries it.
 # product:deploy offers a random value for it.
