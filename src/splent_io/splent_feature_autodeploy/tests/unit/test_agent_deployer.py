@@ -207,6 +207,25 @@ def test_the_new_container_keeps_the_configuration_of_the_old_one(make, world):
     assert options["aliases"] == ["demo-web"]
 
 
+def test_compose_keeps_the_container_when_compose_built_the_old_image(make, world):
+    """An image built by `docker compose build` carries the project and service
+    labels too. Read as inherited, they were dropped, and the next
+    `docker compose up` failed: the name was taken by a container Compose no
+    longer recognised."""
+    world.images[OLD_IMAGE]["Config"]["Labels"].update(
+        {
+            "com.docker.compose.project": "demo_deploy",
+            "com.docker.compose.service": WEB,
+        }
+    )
+    make().check()
+
+    labels = world.created[0]["Labels"]
+    assert labels["com.docker.compose.project"] == "demo_deploy"
+    assert labels["com.docker.compose.service"] == WEB
+    assert labels["com.docker.compose.image"] == NEW_IMAGE
+
+
 def test_the_database_is_backed_up_first(make, world, clock):
     deployer = make()
     deployer.check()
