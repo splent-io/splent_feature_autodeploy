@@ -14,7 +14,9 @@ license-files = ["COPYING", "COPYING.LESSER"]
 # dependency (docker-py) is installed in its image by docker/Dockerfile and
 # is not needed here.
 dependencies = [
-
+    # The page's entry goes through the framework's menu registry and the
+    # page extends shell('app'), both in the framework since 1.20.0.
+    "splent_framework>=1.20.0",
 ]
 
 [tool.setuptools]

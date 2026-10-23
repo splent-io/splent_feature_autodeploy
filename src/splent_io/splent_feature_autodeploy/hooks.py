@@ -26,4 +26,7 @@ def deployments_sidebar_item():
     return render_template("hooks/sidebar_deployments.html")
 
 
+# The same entry is in the menu registry (see _register_menu in __init__.py).
+# This hook stays for one minor, for the shells that still render the slot
+# instead of the registry.
 register_template_hook("layout.authenticated_sidebar", deployments_sidebar_item)

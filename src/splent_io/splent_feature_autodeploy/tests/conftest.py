@@ -229,6 +229,7 @@ def panel_app(agent):
     from jinja2 import ChoiceLoader, DictLoader
     from markupsafe import Markup
 
+    from splent_framework.layout.shells import shell
     from splent_framework.services.service_locator import register_service
     from splent_io.splent_feature_autodeploy import autodeploy_bp, init_feature
     from splent_io.splent_feature_autodeploy import routes  # noqa: F401
@@ -264,6 +265,9 @@ def panel_app(agent):
     # Only this feature's entry: other features' hooks may be registered in
     # the same process and need endpoints this app does not have.
     app.jinja_env.globals["sidebar"] = lambda: Markup(deployments_sidebar_item())
+    # The page extends shell('app'), which resolves to the base template
+    # above, as the framework's Jinja setup does in a product.
+    app.jinja_env.globals["shell"] = shell
 
     init_feature(app)
     register_service(app, "AutodeployService", agent)
