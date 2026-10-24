@@ -209,6 +209,7 @@ def test_the_client_and_the_agent_agree(tmp_path):
         clock=clock,
         monotonic=clock.monotonic,
         sleep=clock.sleep,
+        probe=world.probe,
     )
     triggered = threading.Event()
     server = make_server(

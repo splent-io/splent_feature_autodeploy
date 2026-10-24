@@ -1,7 +1,8 @@
 """The agent's check, deploy and rollback, against a fake Docker Engine.
 
 No real Docker: FakeDockerAPI keeps the images, containers and execs in
-memory and scripts what the new container's healthcheck reports.
+memory and scripts what the new container's healthcheck reports, what its
+/readyz answers and how the migration job ends.
 """
 
 import gzip
@@ -27,6 +28,9 @@ from .fake_docker import (  # noqa: E402
     FakeClock,
     FakeDockerAPI,
 )
+
+#: What the new container runs: the digest the channel pointed to.
+NEW_REF = f"git.splent.io/splent-io/demo@sha256:{NEW_IMAGE[-8:]}"
 
 ENV = {
     "SPLENT_APP": "demo",
@@ -63,6 +67,7 @@ def make(world, clock, tmp_path):
             monotonic=clock.monotonic,
             sleep=clock.sleep,
             poll_interval=5,
+            probe=world.probe,
         )
 
     return build
@@ -144,11 +149,23 @@ def test_a_new_image_is_deployed(make, world):
     assert ("stop", WEB_ID) in world.calls
     assert ("remove", WEB_ID) in world.calls
     order = [
-        call[0]
+        (call[0], call[1])
         for call in world.calls
         if call[0] in ("rename", "create", "stop", "start")
     ]
-    assert order == ["rename", "create", "stop", "start"]
+    new_id = web["Id"]
+    job_id = world.migrations[0]["Id"]
+    # The web container is created, the old one stopped, the migration job
+    # runs, and only then does the new version start.
+    assert order == [
+        ("rename", WEB_ID),
+        ("create", WEB),
+        ("stop", WEB_ID),
+        ("create", f"{WEB}-migrate"),
+        ("start", job_id),
+        ("start", new_id),
+    ]
+    assert ("remove", job_id) in world.calls
 
     state = deployer.store.snapshot()
     assert state["status"] == agent.IDLE
@@ -162,7 +179,7 @@ def test_the_new_container_keeps_the_configuration_of_the_old_one(make, world):
     make().check()
 
     spec = world.created[0]
-    assert spec["Image"] == CHANNEL
+    assert spec["Image"] == NEW_REF
     # Environment: the container's own values, on top of the NEW image's.
     assert "SECRET_KEY=from-env-deploy" in spec["Env"]
     assert "SPLENT_APP=demo" in spec["Env"]
@@ -257,7 +274,9 @@ def test_the_history_records_what_changed(make, world, clock):
     assert entry["result"] == "success"
     assert entry["from_image"] == OLD_IMAGE
     assert entry["to_image"] == NEW_IMAGE
-    assert entry["from_ref"] == CHANNEL and entry["to_ref"] == CHANNEL
+    assert entry["from_ref"] == CHANNEL and entry["to_ref"] == NEW_REF
+    assert entry["channel"] == CHANNEL
+    assert entry["migration"] == {"command": "splent db:upgrade", "exit_code": 0}
     assert entry["product"] == "demo"
     assert entry["product_version_from"] == "1.3.0"
     assert entry["product_version_to"] == "1.4.0"
@@ -365,8 +384,12 @@ def test_a_bad_image_is_never_tried_twice(make, world):
     world.health_plan[NEW_IMAGE] = ["unhealthy"]
     deployer = make()
     deployer.check()
+
+    def web_creates():
+        return [c for c in calls(world, "create") if c[1] == WEB]
+
     creates, backups = (
-        len(calls(world, "create")),
+        len(web_creates()),
         len(list(deployer.store.backups_dir.iterdir())),
     )
 
@@ -374,7 +397,7 @@ def test_a_bad_image_is_never_tried_twice(make, world):
     # Not even after the agent restarts with the state it left.
     assert make().check() == agent.HELD
 
-    assert len(calls(world, "create")) == creates == 1
+    assert len(web_creates()) == creates == 1
     assert len(list(deployer.store.backups_dir.iterdir())) == backups == 1
     assert len(deployer.store.history()) == 1
 
@@ -385,7 +408,11 @@ def test_the_next_release_after_a_bad_one_is_deployed(make, world):
     deployer.check()
 
     fixed = "sha256:" + "e" * 64
-    world.images[fixed] = dict(world.images[NEW_IMAGE], Id=fixed)
+    world.images[fixed] = dict(
+        world.images[NEW_IMAGE],
+        Id=fixed,
+        RepoDigests=[f"git.splent.io/splent-io/demo@sha256:{fixed[-8:]}"],
+    )
     world.versions[fixed] = world.versions[NEW_IMAGE]
     world.health_plan[fixed] = ["healthy"]
     world.registry[CHANNEL] = fixed
@@ -401,7 +428,7 @@ def test_the_next_release_after_a_bad_one_is_deployed(make, world):
         (["starting", "restarted"], "crashed and was restarted"),
         # Crashed and came back before the agent ever looked.
         (["restarted"], "crashed and was restarted"),
-        (["starting"], "not healthy after 120 seconds"),
+        (["starting"], "not ready after 120 seconds (/readyz answered 503)"),
     ],
 )
 def test_a_container_that_dies_or_never_gets_healthy_is_rolled_back(
@@ -670,3 +697,243 @@ def test_the_deployed_image_is_remembered_for_the_next_deploy(make, world):
     deployer = make()
     assert deployer.check() == agent.SUCCESS
     assert deployer.store.get("running_image_config")["Id"] == NEW_IMAGE
+
+
+# ── An immutable image ──────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "image",
+    [
+        "git.splent.io/splent-io/demo:latest",
+        "git.splent.io/splent-io/demo",
+        "localhost:5000/demo",
+    ],
+)
+def test_a_moving_tag_is_never_followed(world, tmp_path, clock, image):
+    config = AgentConfig.from_env({**ENV, "SPLENT_IMAGE": image})
+    deployer = agent.Deployer(world, config, StateStore(tmp_path), clock=clock)
+
+    assert deployer.check() == agent.NOT_CONFIGURED
+    assert world.calls == []
+    assert any(":latest" in problem for problem in deployer.status()["problems"])
+
+
+@pytest.mark.parametrize(
+    "image",
+    [
+        CHANNEL,
+        "git.splent.io/splent-io/demo:1.4.0",
+        NEW_REF,
+        "localhost:5000/demo:1.4.0",
+    ],
+)
+def test_a_channel_a_version_or_a_digest_may_be_followed(image):
+    assert AgentConfig.from_env({**ENV, "SPLENT_IMAGE": image}).configured
+
+
+def test_an_image_the_registry_knows_no_digest_of_runs_by_its_id(make, world):
+    world.images[NEW_IMAGE]["RepoDigests"] = []
+    make().check()
+    assert world.created[0]["Image"] == NEW_IMAGE
+
+
+# ── Migrations, once ────────────────────────────────────────────────────
+
+
+def test_the_migrations_run_once_in_a_job_of_the_new_image(make, world):
+    make().check()
+
+    [job] = world.migrations
+    assert job["Name"] == f"/{WEB}-migrate"
+    assert job["Image"] == NEW_IMAGE
+    config = job["Config"]
+    assert config["Cmd"] == ["sh", "-c", "splent db:upgrade"]
+    assert config["User"] == "splent"
+    # The web container's environment and mounts, so it reaches the same
+    # database and files ...
+    assert "SECRET_KEY=from-env-deploy" in config["Env"]
+    assert job["HostConfig"]["Mounts"][0]["Source"] == "demo_web_deploy_uploads"
+    # ... and nothing that would let it pass for the web container.
+    assert config["Healthcheck"] == {"Test": ["NONE"]}
+    assert not any(k.startswith("com.docker.compose.") for k in config["Labels"])
+    assert job["HostConfig"]["PortBindings"] == {}
+    assert job["HostConfig"]["RestartPolicy"] == {"Name": "no"}
+    assert job["NetworkSettings"]["Networks"]["demo_network"]["Aliases"] is None
+    assert world.by_name(f"{WEB}-migrate") is None
+
+
+def test_a_failed_migration_is_rolled_back_with_the_database(make, world):
+    world.migrate_exit = 1
+    deployer = make()
+
+    assert deployer.check() == agent.ROLLED_BACK
+
+    assert running_web(world)["Id"] == WEB_ID
+    new_starts = [c for c in calls(world, "start") if c[1] not in (WEB_ID,)]
+    assert len(new_starts) == 1, "only the job ran, the new version never started"
+    assert world.restore_scripts, "a failed migration is always undone"
+    [entry] = deployer.store.history()
+    assert entry["reason"] == "the migrations exited with code 1"
+    assert entry["migration"]["exit_code"] == 1
+    assert "CommandError" in entry["log_tail"]
+    assert entry["database_restored"] is True
+    assert entry["database_decision"] == "the migration did not finish"
+
+
+def test_a_release_that_migrated_nothing_keeps_the_database(make, world):
+    """Nothing to undo, and a restore would throw away what was written
+    while the new version tried to start."""
+    world.migration_changes_schema = False
+    world.health_plan[NEW_IMAGE] = ["starting", "unhealthy"]
+    deployer = make()
+
+    assert deployer.check() == agent.ROLLED_BACK
+
+    assert not world.restore_scripts
+    [entry] = deployer.store.history()
+    assert entry["database_restored"] is False
+    assert entry["database_decision"] == (
+        "the schema is the one the previous version ran on"
+    )
+    assert "the database stayed" in deployer.store.get("detail")
+    assert running_web(world)["Id"] == WEB_ID
+
+
+def test_a_schema_that_cannot_be_read_is_taken_as_changed(make, world):
+    world.migration_changes_schema = False
+    world.schema_exit = 1
+    world.health_plan[NEW_IMAGE] = ["unhealthy"]
+    deployer = make()
+    deployer.check()
+    assert world.restore_scripts
+    assert deployer.store.history()[0]["database_decision"] == (
+        "the schema could not be compared"
+    )
+
+
+def test_without_a_migration_step_the_database_always_goes_back(make, world):
+    world.migration_changes_schema = False
+    world.health_plan[NEW_IMAGE] = ["unhealthy"]
+    deployer = make(AUTODEPLOY_MIGRATE_COMMAND="off")
+
+    assert deployer.check() == agent.ROLLED_BACK
+    assert world.migrations == []
+    assert world.restore_scripts
+    assert deployer.store.history()[0]["database_decision"] == (
+        "the new container migrated as it started"
+    )
+
+
+def test_a_restart_during_the_migration_rolls_back_with_the_database(make, world):
+    deployer = make()
+    real_wait = deployer._wait_exit
+
+    def crash(_container_id):
+        raise SystemExit("agent killed")
+
+    deployer._wait_exit = crash
+    with pytest.raises(SystemExit):
+        deployer.check()
+    assert deployer.store.get("in_progress")["step"] == "migrate"
+    deployer._wait_exit = real_wait
+
+    restarted = make()
+    assert restarted.check() == agent.ROLLED_BACK
+    assert world.restore_scripts
+    assert running_web(world)["Id"] == WEB_ID
+    assert world.by_name(f"{WEB}-migrate") is None
+
+
+# ── Ready is /readyz ────────────────────────────────────────────────────
+
+
+def test_the_new_version_is_ready_when_readyz_says_so(make, world):
+    world.health_plan[NEW_IMAGE] = ["healthy"]
+    world.ready_plan[NEW_IMAGE] = [503, 503, 200]
+    deployer = make()
+
+    assert deployer.check() == agent.SUCCESS
+    assert world.probes[-1] == f"http://{WEB}:5000/readyz"
+    assert deployer.store.history()[0]["duration_seconds"] == 10.0
+
+
+def test_a_healthy_container_that_is_never_ready_is_rolled_back(make, world):
+    world.health_plan[NEW_IMAGE] = ["healthy"]
+    world.ready_plan[NEW_IMAGE] = [503]
+    deployer = make()
+
+    assert deployer.check() == agent.ROLLED_BACK
+    assert "(/readyz answered 503)" in deployer.store.history()[0]["reason"]
+
+
+def test_an_image_without_readyz_falls_back_to_the_healthcheck(make, world):
+    world.ready_plan[NEW_IMAGE] = [404]
+    world.health_plan[NEW_IMAGE] = ["starting", "healthy"]
+    assert make().check() == agent.SUCCESS
+
+
+def test_the_probe_can_be_turned_off(make, world):
+    world.ready_plan[NEW_IMAGE] = [503]
+    assert make(AUTODEPLOY_READY_PATH="off").check() == agent.SUCCESS
+    assert world.probes == []
+
+
+# ── The off-host backup ─────────────────────────────────────────────────
+
+
+def test_the_backup_feature_backs_up_off_the_host_first(make, world):
+    world.versions[OLD_IMAGE]["features"].append(
+        {"name": "splent_feature_backup", "version": "v0.1.0"}
+    )
+    deployer = make()
+
+    assert deployer.check() == agent.SUCCESS
+
+    tag = f"pre-deploy-{OLD_IMAGE[7:19]}"
+    assert world.offsite_calls == [
+        (WEB, ["splent", "feature:backup", "run", "--tag", tag], "splent")
+    ]
+    offsite = next(
+        i
+        for i, c in enumerate(world.calls)
+        if c[0] == "exec" and c[2].startswith("splent feature:backup")
+    )
+    dump = next(i for i, c in enumerate(world.calls) if c[0] == "exec" and c[1] == DB)
+    rename = world.calls.index(("rename", WEB_ID, f"{WEB}-previous"))
+    assert offsite < dump < rename
+    assert deployer.store.history()[0]["offsite_backup"].endswith(tag)
+
+
+def test_a_product_without_the_backup_feature_skips_it(make, world):
+    deployer = make()
+    deployer.check()
+    assert world.offsite_calls == []
+    assert deployer.store.history()[0]["offsite_backup"] is None
+
+
+def test_a_failed_off_host_backup_means_no_deploy(make, world):
+    world.versions[OLD_IMAGE]["features"].append(
+        {"name": "splent_feature_backup", "version": "v0.1.0"}
+    )
+    world.offsite_exit = 1
+    deployer = make()
+
+    assert deployer.check() == agent.ERROR
+    assert not calls(world, "rename")
+    assert "destination is not mounted" in deployer.store.get("detail")
+    assert list(deployer.store.backups_dir.iterdir()) == []
+
+
+def test_the_operator_may_name_the_backup_command(make, world):
+    deployer = make(AUTODEPLOY_BACKUP_COMMAND="/usr/local/bin/backup --now")
+    assert deployer.check() == agent.SUCCESS
+    assert world.offsite_calls == [(WEB, ["/usr/local/bin/backup", "--now"], "splent")]
+
+
+def test_the_off_host_backup_can_be_turned_off(make, world):
+    world.versions[OLD_IMAGE]["features"].append(
+        {"name": "splent_feature_backup", "version": "v0.1.0"}
+    )
+    make(AUTODEPLOY_BACKUP_COMMAND="off").check()
+    assert world.offsite_calls == []

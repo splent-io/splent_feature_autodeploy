@@ -129,8 +129,15 @@ def history(limit, as_json):
                 f"      {change.get('name')} {change.get('from') or '(new)'} -> "
                 f"{change.get('to') or '(removed)'}"
             )
+        if entry.get("to_ref"):
+            click.echo(f"      image {entry['to_ref']}")
+        if entry.get("offsite_backup"):
+            click.echo(f"      off-host backup {entry['offsite_backup']}")
         if entry.get("reason"):
             click.echo(f"      reason {entry['reason']}")
+        if "database_restored" in entry:
+            state = "restored" if entry["database_restored"] else "kept"
+            click.echo(f"      database {state}: {entry.get('database_decision')}")
         for problem in entry.get("problems") or []:
             click.secho(f"      problem {problem}", fg="red")
     click.echo()

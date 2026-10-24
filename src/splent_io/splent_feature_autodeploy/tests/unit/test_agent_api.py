@@ -31,11 +31,13 @@ def deployer(tmp_path):
             "AUTODEPLOY_SECRET": SECRET,
         }
     )
+    world = FakeDockerAPI().standard_world()
     return agent.Deployer(
-        FakeDockerAPI().standard_world(),
+        world,
         config,
         StateStore(tmp_path),
         clock=FakeClock(),
+        probe=world.probe,
     )
 
 

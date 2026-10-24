@@ -23,7 +23,9 @@ services:
     # network, which never leaves the host, and nothing else should.
     volumes:
       # The Docker Engine, to pull images and replace the web container.
-      # Whoever holds this socket is root on the host: see the README.
+      # Whoever holds this socket is root on the host: see the README. This
+      # is the only container of the product that mounts it; the web
+      # container never does.
       - /var/run/docker.sock:/var/run/docker.sock
       # state.json, history.jsonl and the database backups.
       - autodeploy_data:/data
@@ -35,6 +37,11 @@ services:
       - AUTODEPLOY_WINDOW=${AUTODEPLOY_WINDOW:-}
       - AUTODEPLOY_HEALTH_TIMEOUT=${AUTODEPLOY_HEALTH_TIMEOUT:-600}
       - AUTODEPLOY_KEEP_BACKUPS=${AUTODEPLOY_KEEP_BACKUPS:-5}
+      - AUTODEPLOY_MIGRATE_COMMAND=${AUTODEPLOY_MIGRATE_COMMAND:-splent db:upgrade}
+      - AUTODEPLOY_READY_PATH=${AUTODEPLOY_READY_PATH:-/readyz}
+      - AUTODEPLOY_WEB_PORT=${AUTODEPLOY_WEB_PORT:-5000}
+      - AUTODEPLOY_BACKUP_COMMAND=${AUTODEPLOY_BACKUP_COMMAND:-auto}
+      - AUTODEPLOY_APP_USER=${AUTODEPLOY_APP_USER:-splent}
       - AUTODEPLOY_WEB_CONTAINER=${AUTODEPLOY_WEB_CONTAINER:-}
       - AUTODEPLOY_DB_CONTAINER=${AUTODEPLOY_DB_CONTAINER:-}
       - AUTODEPLOY_REGISTRY_USER=${AUTODEPLOY_REGISTRY_USER:-}

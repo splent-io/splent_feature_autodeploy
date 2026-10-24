@@ -2,7 +2,8 @@
 
 It keeps images, a registry, containers and execs in memory, records every
 call, and lets a test script what the new web container's healthcheck says
-on each inspect, what the dump prints and how the restore ends.
+on each inspect, what /readyz answers, what the dump prints, how the
+migration job and the restore end, and what the schema looks like.
 """
 
 from __future__ import annotations
@@ -243,6 +244,21 @@ class FakeDockerAPI:
         self.dump_chunks = list(DUMP_OK)
         self.dump_exit = 0
         self.restore_exit = 0
+        #: The schema the fingerprint script prints. A migration job moves
+        #: it on unless told it changes nothing; a restore puts it back.
+        self.schema = 1
+        self.schema_exit = 0
+        self.migration_changes_schema = True
+        self.migrate_exit = 0
+        self.migrations: list[dict] = []
+        #: The backup feature's command, run in the web container.
+        self.offsite_exit = 0
+        self.offsite_calls: list[tuple] = []
+        #: What /readyz answers, per image, call after call (the last one
+        #: sticks). Without a plan it answers 200 when the container's
+        #: healthcheck says healthy, 503 while it does not.
+        self.ready_plan: dict[str, list] = {}
+        self.probes: list[str] = []
         self.versions: dict[str, dict] = {}
         #: What the healthcheck of a container started from an image says
         #: on each inspect: "starting", "healthy", "unhealthy", or "exited"
@@ -286,6 +302,20 @@ class FakeDockerAPI:
         self.health_plan[NEW_IMAGE] = ["starting", "starting", "healthy"]
         self.health_plan[OLD_IMAGE] = ["starting", "healthy"]
         return self
+
+    def probe(self, url):
+        """The Deployer's readiness probe, answered by the container that
+        has the name in the URL."""
+        self.probes.append(url)
+        name = url.split("//", 1)[1].split(":", 1)[0]
+        attrs = self.by_name(name)
+        if attrs is None or attrs["State"].get("Status") != "running":
+            return None
+        plan = self.ready_plan.get(attrs["Image"])
+        if plan:
+            return plan.pop(0) if len(plan) > 1 else plan[0]
+        health = (attrs["State"].get("Health") or {}).get("Status")
+        return 200 if health in ("healthy", None) else 503
 
     def by_name(self, name):
         for attrs in self.containers.values():
@@ -333,8 +363,17 @@ class FakeDockerAPI:
             [{"status": "Pulling from splent-io/demo"}, {"status": "Digest: sha256:x"}]
         )
 
+    def _image_id(self, ref):
+        """What a tag, a digest reference or an id names."""
+        if ref in self.tags:
+            return self.tags[ref]
+        for image_id, doc in self.images.items():
+            if ref in (doc.get("RepoDigests") or []):
+                return image_id
+        return ref
+
     def inspect_image(self, ref):
-        image_id = self.tags.get(ref, ref)
+        image_id = self._image_id(ref)
         if image_id not in self.images:
             raise NotFound(f"No such image: {ref}")
         return copy.deepcopy(self.images[image_id])
@@ -360,7 +399,7 @@ class FakeDockerAPI:
             raise Conflict(f"The name {name} is in use")
         spec = copy.deepcopy(config)
         self.created.append(copy.deepcopy(config))
-        image_id = self.tags.get(spec["Image"], spec["Image"])
+        image_id = self._image_id(spec["Image"])
         container_id = self._next_id("new")
         networks = {
             net: dict(endpoint, NetworkID=net)
@@ -393,6 +432,13 @@ class FakeDockerAPI:
     def start(self, container):
         self.calls.append(("start", container))
         attrs = self._resolve(container)
+        if attrs["Name"].endswith("-migrate"):
+            # The job runs to its end at once.
+            self.migrations.append(copy.deepcopy(attrs))
+            if self.migration_changes_schema:
+                self.schema += 1
+            attrs["State"] = {"Status": "exited", "ExitCode": self.migrate_exit}
+            return
         attrs["State"] = {"Status": "running"}
         if (
             attrs["Config"].get("Healthcheck") is not None
@@ -420,7 +466,12 @@ class FakeDockerAPI:
     def exec_create(self, container, cmd, stdout=True, stderr=True, **kwargs):
         attrs = self._resolve(container)
         exec_id = self._next_id("exec")
-        self.execs[exec_id] = {"container": attrs["Id"], "cmd": list(cmd), "exit": None}
+        self.execs[exec_id] = {
+            "container": attrs["Id"],
+            "cmd": list(cmd),
+            "exit": None,
+            "user": kwargs.get("user", ""),
+        }
         self.calls.append(("exec", attrs["Name"].lstrip("/"), " ".join(cmd)[:40]))
         return {"Id": exec_id}
 
@@ -435,13 +486,26 @@ class FakeDockerAPI:
                 return (None, b"splent: command not found")
             record["exit"] = 0
             return (b"some log line\n" + json.dumps(data).encode(), None)
+        if cmd[:2] == ["splent", "feature:backup"] or cmd[0].startswith("/usr/local"):
+            self.offsite_calls.append(
+                (attrs["Name"].lstrip("/"), list(cmd), record["user"])
+            )
+            record["exit"] = self.offsite_exit
+            if self.offsite_exit:
+                return iter([(None, b"BackupError: the destination is not mounted\n")])
+            return iter([(b"  backed up 20261010T030000Z-pre-deploy\n", None)])
         script = cmd[-1]
+        if "information_schema.COLUMNS" in script:
+            record["exit"] = self.schema_exit
+            return (f"schema {self.schema}".encode(), b"")
         if "mariadb-dump" in script:
             record["exit"] = self.dump_exit
             return iter(self.dump_chunks)
         if "gunzip" in script:
             self.restore_scripts.append(script)
             record["exit"] = self.restore_exit
+            if self.restore_exit == 0:
+                self.schema = 1
             return (
                 b"",
                 b"" if self.restore_exit == 0 else b"ERROR 1064 (42000) at line 2",
