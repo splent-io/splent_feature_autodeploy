@@ -300,3 +300,9 @@ def test_the_fake_holds_calls_to_docker_py_signatures():
         api.stop(WEB, wait=30)
     with pytest.raises(TypeError):
         api.pull(CHANNEL, credentials={"username": "x"})
+
+
+def test_an_unknown_start_mode_is_a_problem():
+    config = AgentConfig.from_env({"AUTODEPLOY_WEB_MIGRATE_ON_START": "sometimes"})
+    assert any("AUTODEPLOY_WEB_MIGRATE_ON_START" in p for p in config.problems)
+    assert config.web_migrate_on_start == "off"

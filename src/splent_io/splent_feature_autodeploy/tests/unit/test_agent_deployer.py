@@ -763,6 +763,35 @@ def test_the_migrations_run_once_in_a_job_of_the_new_image(make, world):
     assert world.by_name(f"{WEB}-migrate") is None
 
 
+def _start_mode(spec):
+    return [item for item in spec["Env"] if item.startswith("SPLENT_MIGRATE_ON_START=")]
+
+
+def test_the_new_container_does_not_migrate_again_as_it_starts(make, world):
+    make().check()
+
+    assert _start_mode(world.created[0]) == ["SPLENT_MIGRATE_ON_START=off"]
+
+
+@pytest.mark.parametrize("mode", ["check", "upgrade"])
+def test_the_product_chooses_what_the_new_start_does(make, world, mode):
+    make(AUTODEPLOY_WEB_MIGRATE_ON_START=mode).check()
+
+    assert _start_mode(world.created[0]) == [f"SPLENT_MIGRATE_ON_START={mode}"]
+
+
+def test_keep_leaves_the_containers_own_start_mode(make, world):
+    make(AUTODEPLOY_WEB_MIGRATE_ON_START="keep").check()
+
+    assert _start_mode(world.created[0]) == []
+
+
+def test_without_a_migration_step_the_new_container_migrates_as_it_starts(make, world):
+    make(AUTODEPLOY_MIGRATE_COMMAND="off").check()
+
+    assert _start_mode(world.created[0]) == []
+
+
 def test_a_failed_migration_is_rolled_back_with_the_database(make, world):
     world.migrate_exit = 1
     deployer = make()

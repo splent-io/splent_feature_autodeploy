@@ -524,6 +524,14 @@ class Deployer:
         spec, extra_networks = ops.creation_spec(
             web, old_image, new_image, new_ref, new_image_id=new_id
         )
+        if cfg.migrate_command and cfg.web_migrate_on_start:
+            # The agent migrates in a step of its own, so the new container's
+            # start does not migrate a second time (PL-7).
+            spec["Env"] = [
+                item
+                for item in spec.get("Env") or []
+                if not item.startswith("SPLENT_MIGRATE_ON_START=")
+            ] + [f"SPLENT_MIGRATE_ON_START={cfg.web_migrate_on_start}"]
         previous_id = web["Id"]
 
         try:

@@ -33,6 +33,14 @@ DEFAULT_DATA_DIR = "/data"
 DEFAULT_PORT = 8080
 #: What the one-off migration container runs, from the new image.
 DEFAULT_MIGRATE_COMMAND = "splent db:upgrade"
+#: What the new web container's own start does about migrations
+#: (SPLENT_MIGRATE_ON_START, splent_cli 1.41.0) once the agent has migrated
+#: in its one-off step: "off" migrates and checks nothing, which any image
+#: accepts; "check" also refuses to serve on a schema behind its code, but
+#: needs db:status --check (splent_cli 1.41.0) in the image; "upgrade"
+#: migrates again; "keep" leaves the container's own setting.
+DEFAULT_WEB_MIGRATE_ON_START = "off"
+WEB_MIGRATE_ON_START = frozenset({"off", "check", "upgrade"})
 #: The framework's readiness probe (splent_framework 1.22.0 and later).
 DEFAULT_READY_PATH = "/readyz"
 DEFAULT_WEB_PORT = 5000
@@ -131,6 +139,9 @@ class AgentConfig:
     port: int = DEFAULT_PORT
     # None runs no migration step: the new container migrates as it starts.
     migrate_command: str | None = DEFAULT_MIGRATE_COMMAND
+    # SPLENT_MIGRATE_ON_START for the new container after the migration
+    # step; None leaves the container's own.
+    web_migrate_on_start: str | None = DEFAULT_WEB_MIGRATE_ON_START
     # None waits for Docker's healthcheck alone.
     ready_path: str | None = DEFAULT_READY_PATH
     web_port: int = DEFAULT_WEB_PORT
@@ -220,6 +231,18 @@ class AgentConfig:
             problems.append(str(exc))
             window = None
 
+        web_migrate = clean(env.get("AUTODEPLOY_WEB_MIGRATE_ON_START")).lower()
+        if not web_migrate:
+            web_migrate = DEFAULT_WEB_MIGRATE_ON_START
+        elif web_migrate == "keep":
+            web_migrate = None
+        elif web_migrate not in WEB_MIGRATE_ON_START:
+            problems.append(
+                "AUTODEPLOY_WEB_MIGRATE_ON_START is off, check, upgrade or keep, "
+                f"not {web_migrate!r}"
+            )
+            web_migrate = DEFAULT_WEB_MIGRATE_ON_START
+
         ready_path = optional("AUTODEPLOY_READY_PATH", DEFAULT_READY_PATH)
         if ready_path and not ready_path.startswith("/"):
             ready_path = f"/{ready_path}"
@@ -245,6 +268,7 @@ class AgentConfig:
             migrate_command=optional(
                 "AUTODEPLOY_MIGRATE_COMMAND", DEFAULT_MIGRATE_COMMAND
             ),
+            web_migrate_on_start=web_migrate,
             ready_path=ready_path,
             web_port=number("AUTODEPLOY_WEB_PORT", DEFAULT_WEB_PORT, 1),
             app_user=clean(env.get("AUTODEPLOY_APP_USER")) or DEFAULT_APP_USER,

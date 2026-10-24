@@ -184,6 +184,7 @@ with the product's names filled in.
 | `AUTODEPLOY_WINDOW`          | empty                               | UTC span for deploys, like `02:00-05:00` or `22:00-04:00`. Empty means any time |
 | `AUTODEPLOY_HEALTH_TIMEOUT`  | `600`                               | Seconds the migrations get, and then the new container to turn ready |
 | `AUTODEPLOY_MIGRATE_COMMAND` | `splent db:upgrade`                 | What the one-off migration container runs. `off` leaves the migrations to the new container's start |
+| `AUTODEPLOY_WEB_MIGRATE_ON_START` | `off`                          | `SPLENT_MIGRATE_ON_START` for the new container after the migration step, so its start does not migrate again. `check` also refuses to serve on a schema behind its code, and needs splent_cli 1.41.0 in the image; `upgrade` migrates again; `keep` leaves the container's own |
 | `AUTODEPLOY_READY_PATH`      | `/readyz`                           | The readiness probe. `off` waits for Docker's healthcheck alone |
 | `AUTODEPLOY_WEB_PORT`        | `5000`                              | The port the web container answers on, inside the product network |
 | `AUTODEPLOY_BACKUP_COMMAND`  | `auto`                              | The off-host backup before a deploy. `auto` is `splent_feature_backup`'s when the product has it, `off` none, anything else the command to run in the web container |
