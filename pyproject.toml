@@ -10,12 +10,7 @@ requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
-# The web side talks to the agent with the standard library. The agent's own
-# dependency (docker-py) is installed in its image by docker/Dockerfile and
-# is not needed here.
 dependencies = [
-    # The page's entry goes through the framework's menu registry and the
-    # page extends shell('app'), both in the framework since 1.20.0.
     "splent_framework>=1.20.0",
 ]
 
@@ -30,13 +25,6 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.28.2"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Release-gated continuous delivery: follows a registry image channel and redeploys the product safely, with backup, health check and rollback"
 archetype = "light"
@@ -85,12 +73,6 @@ healthcheck = true
 [tool.splent.contract.docker.depends_on]
 services = []
 
-# ── Configuration ─────────────────────────────────────────────────────────────
-# What this feature reads from the environment, and what it falls back to.
-# product:build writes these into .env.deploy.example, resolving
-# __PRODUCT___web to <product>_web_deploy and __PRODUCT__ to the product name,
-# and product:deploy hands .env.deploy to Compose, so the agent's compose file
-# interpolates them.
 [tool.splent.config]
 # The registry image to follow. Empty means SPLENT_IMAGE, the image the web
 # service runs, which is the usual choice: the server follows the channel it
