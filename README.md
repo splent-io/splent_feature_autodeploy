@@ -174,8 +174,13 @@ From then on, `splent product:release` is the whole deploy.
 
 ## Configuration
 
-Declared in `[tool.splent.config]`, so they appear in `.env.deploy.example`
-with the product's names filled in.
+They appear in `.env.deploy.example` with the product's names filled in.
+The five the web side reads (`AUTODEPLOY_URL`, `AUTODEPLOY_SECRET`,
+`AUTODEPLOY_IMAGE`, `AUTODEPLOY_WINDOW` and `AUTODEPLOY_INTERVAL`) are
+declared in `[tool.splent.config]` and typed in `[tool.splent.config_schema]`.
+The rest are the agent container's alone, declared in
+`docker/.env.prod.example` and outside the feature's schema, since the web
+app never reads them.
 
 | Variable                     | Default                             | Meaning |
 |------------------------------|-------------------------------------|---------|

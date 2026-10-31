@@ -7,8 +7,9 @@
 # purpose: in development nothing follows a registry channel.
 #
 # Every ${...} below is resolved from .env.deploy, which product:deploy hands
-# to Compose with --env-file. The [tool.splent.config] block of this
-# feature's pyproject.toml puts the AUTODEPLOY_* keys there.
+# to Compose with --env-file. The AUTODEPLOY_* keys get there from this
+# feature: the agent's own from docker/.env.prod.example, the five the web
+# side reads too from [tool.splent.config] in its pyproject.toml.
 services:
 
   splent_feature_autodeploy:

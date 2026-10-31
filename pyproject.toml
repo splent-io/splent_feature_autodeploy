@@ -87,44 +87,15 @@ AUTODEPLOY_INTERVAL = 300
 # Daily UTC span in which a deploy may start, like 02:00-05:00. It may wrap
 # past midnight (22:00-04:00). Empty means any time.
 AUTODEPLOY_WINDOW = ""
-# Seconds the migrations get, and then the new web container to answer its
-# readiness probe.
-AUTODEPLOY_HEALTH_TIMEOUT = 600
-# What a one-off container of the new image runs, once, between stopping the
-# old version and starting the new one. off leaves the migrations to the new
-# container's start, and then a failed deploy always restores the database.
-AUTODEPLOY_MIGRATE_COMMAND = "splent db:upgrade"
-# The new version is ready when this answers 200, asked by the web
-# container's name on its AUTODEPLOY_WEB_PORT. off waits for Docker's
-# healthcheck alone. An image whose framework has no /readyz (before 1.22.0)
-# answers 404, and the healthcheck decides for it.
-AUTODEPLOY_READY_PATH = "/readyz"
-AUTODEPLOY_WEB_PORT = 5000
-# The off-host backup taken in the web container before anything changes.
-# auto runs splent_feature_backup's (splent feature:backup run --tag
-# pre-deploy-<image>) when the product has that feature; off runs none; any
-# other value is the command to run. It failing stops the deploy.
-AUTODEPLOY_BACKUP_COMMAND = "auto"
-# The user the migrations and the backup command run as: the one the
-# production image runs the app as, so what they write belongs to the app.
-AUTODEPLOY_APP_USER = "splent"
-# Database dumps kept in the agent's volume, one per deploy, newest first.
-# They are the rollback's, on this host; the off-host copy is the backup
-# feature's.
-AUTODEPLOY_KEEP_BACKUPS = 5
-# The web container the agent replaces, as the production compose names it.
-AUTODEPLOY_WEB_CONTAINER = "__PRODUCT___web"
-# The database container the agent backs up before a deploy and restores
-# when it rolls one back.
-AUTODEPLOY_DB_CONTAINER = "__PRODUCT___db_deploy"
-# The agent's own container. No port is published on the host.
-AUTODEPLOY_AGENT_CONTAINER = "__PRODUCT___autodeploy"
 # Where the web side finds the agent's API, on the product network.
 AUTODEPLOY_URL = "http://__PRODUCT___autodeploy:8080"
-# The registry account, for a private channel. Empty for a public one.
-AUTODEPLOY_REGISTRY_USER = ""
-# Its token, for a private channel. Read access to packages is enough.
-AUTODEPLOY_REGISTRY_TOKEN = ""
 # Shared by the web container and the agent; every API call carries it.
 # product:deploy offers a random value for it.
 AUTODEPLOY_SECRET = "<SET>"
+
+[tool.splent.config_schema]
+AUTODEPLOY_URL = { type = "url", pattern = "https?://.+", bind = "deploy", help = "Where the web side finds the agent's API, on the product network." }
+AUTODEPLOY_SECRET = { type = "secret", help = "Shared by the web container and the agent; every API call carries it." }
+AUTODEPLOY_IMAGE = { type = "str", bind = "deploy", help = "The registry image the agent follows, shown while it cannot be reached. Empty means SPLENT_IMAGE." }
+AUTODEPLOY_WINDOW = { type = "str", pattern = "\\s*[0-9]{1,2}:[0-9]{2}\\s*-\\s*[0-9]{1,2}:[0-9]{2}\\s*", bind = "deploy", help = "Daily UTC span in which a deploy may start, like 02:00-05:00. Empty means any time." }
+AUTODEPLOY_INTERVAL = { type = "int", min = 30, bind = "deploy", help = "Seconds between two looks at the registry." }
