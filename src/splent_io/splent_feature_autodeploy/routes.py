@@ -16,7 +16,8 @@ from flask_babel import gettext as _
 
 from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
-from splent_io.splent_feature_admin.services import ADMIN_ROLES
+from splent_framework.roles import ADMIN_ROLES
+from splent_framework.urls import has_endpoint
 from splent_io.splent_feature_autodeploy import autodeploy_bp
 from splent_io.splent_feature_autodeploy.forms import DeploymentActionForm
 from splent_io.splent_feature_autodeploy.presenters import entry_view, status_view
@@ -32,7 +33,7 @@ REFRESH_SECONDS = 15
 
 
 def _panel_url():
-    if "admin.dashboard" in current_app.view_functions:
+    if has_endpoint("admin.dashboard"):
         return url_for("admin.dashboard")
     return None
 

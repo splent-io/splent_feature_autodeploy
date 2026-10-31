@@ -13,7 +13,7 @@ from flask import render_template
 from flask_login import current_user
 
 from splent_framework.hooks.template_hooks import register_template_hook
-from splent_io.splent_feature_admin.services import ADMIN_ROLES
+from splent_framework.roles import ADMIN_ROLES
 
 
 def deployments_sidebar_item():
