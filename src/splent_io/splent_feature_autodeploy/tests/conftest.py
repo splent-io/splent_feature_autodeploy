@@ -229,6 +229,7 @@ def panel_app(agent):
     from jinja2 import ChoiceLoader, DictLoader
     from markupsafe import Markup
 
+    from splent_framework.icons import icon
     from splent_framework.layout.shells import shell
     from splent_framework.services.service_locator import register_service
     from splent_io.splent_feature_autodeploy import autodeploy_bp, init_feature
@@ -268,6 +269,8 @@ def panel_app(agent):
     # The page extends shell('app'), which resolves to the base template
     # above, as the framework's Jinja setup does in a product.
     app.jinja_env.globals["shell"] = shell
+    # The entry's icon, as the framework's Jinja setup gives it.
+    app.jinja_env.globals["icon"] = icon
 
     init_feature(app)
     register_service(app, "AutodeployService", agent)

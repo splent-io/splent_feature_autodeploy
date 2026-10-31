@@ -1,5 +1,5 @@
 <li class="sidebar-item {{ 'active' if request.endpoint and request.endpoint.startswith('autodeploy.') else '' }}">
     <a class="sidebar-link" href="{{ url_for('autodeploy.index') }}">
-        <i class="align-middle" data-feather="upload-cloud"></i> <span class="align-middle">{{ _('Deployments') }}</span>
+        {{ icon('upload-cloud', size=24, class_='align-middle') }} <span class="align-middle">{{ _('Deployments') }}</span>
     </a>
 </li>
