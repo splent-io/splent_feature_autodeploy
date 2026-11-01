@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_autodeploy"
-version = "0.4.0"
+version = "0.5.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -50,7 +50,7 @@ resume = { usage = "", help = "Turn automatic deploys back on, and check right a
 status = { usage = "[OPTIONS]", help = "What the deployment agent is doing and what the product runs." }
 
 [tool.splent.contract.requires]
-features = ["admin", "auth"]
+features = ["auth"]
 features_manual = ["auth"]
 env_vars = ["AUTODEPLOY_IMAGE", "AUTODEPLOY_INTERVAL", "AUTODEPLOY_SECRET", "AUTODEPLOY_URL", "AUTODEPLOY_WINDOW"]
 signals  = []
