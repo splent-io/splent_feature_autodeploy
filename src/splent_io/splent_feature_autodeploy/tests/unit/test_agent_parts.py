@@ -264,6 +264,14 @@ def test_state_survives_a_restart(tmp_path):
     assert not (tmp_path / "state.json.tmp").exists()
 
 
+def test_the_image_it_replaces_is_known_after_a_restart(tmp_path):
+    """The agent forgot it when it restarted, so the next deploy kept the
+    variables and labels the old image had."""
+    kept = {"Id": "sha256:old", "Config": {"Env": ["PYTHON_VERSION=3.13.0"]}}
+    StateStore(tmp_path).update(running_image_config=kept)
+    assert StateStore(tmp_path).get("running_image_config") == kept
+
+
 def test_history_skips_a_line_cut_short(tmp_path):
     store = StateStore(tmp_path)
     store.append_history({"result": "success", "n": 1})
