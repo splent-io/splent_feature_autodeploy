@@ -230,6 +230,7 @@ def panel_app(agent):
     from markupsafe import Markup
 
     from splent_framework.icons import icon
+    from splent_framework.ui.parts import flashes
     from splent_framework.layout.shells import shell
     from splent_framework.services.service_locator import register_service
     from splent_io.splent_feature_autodeploy import autodeploy_bp, init_feature
@@ -271,6 +272,7 @@ def panel_app(agent):
     app.jinja_env.globals["shell"] = shell
     # The entry's icon, as the framework's Jinja setup gives it.
     app.jinja_env.globals["icon"] = icon
+    app.jinja_env.globals["flashes"] = flashes
 
     init_feature(app)
     register_service(app, "AutodeployService", agent)
